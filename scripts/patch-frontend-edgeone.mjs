@@ -8,42 +8,15 @@
  * 幂等：重复执行不会破坏文件。
  */
 import { readFileSync, writeFileSync, readdirSync } from 'fs';
-import { gzipSync } from 'zlib';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const JS_DIR = join(ROOT, 'frontend-dist', 'js');
+const BUNDLE = join(ROOT, 'frontend-dist', 'js', '375.43b3c74e.js');
 
 // 900000 字节 ≈ 0.86MB，给 multipart 字段与头部留出余量
 const CHUNK_BYTES = '900000';
-
-/**
- * 上游每次发版都会重算 chunk 哈希，文件名不固定，所以这里按内容定位：
- * 找同时含「discord 分片大小」和「整包直传阈值」的那个 chunk。
- * 未打过补丁时是 9437184 / 20971520，打过之后是 900000，两种都要能认出来。
- */
-function findBundle() {
-    const raw = ['"discord"===o?9437184:16777216', 'const i=20971520;e.file.size>i'];
-    const patched = [`"discord"===o?${CHUNK_BYTES}:${CHUNK_BYTES}`, `const i=${CHUNK_BYTES};e.file.size>i`];
-    const hits = [];
-    for (const name of readdirSync(JS_DIR)) {
-        if (!name.endsWith('.js')) continue;
-        const text = readFileSync(join(JS_DIR, name), 'utf8');
-        const isRaw = raw.some((a) => text.includes(a));
-        const isPatched = patched.some((a) => text.includes(a));
-        if (isRaw || isPatched) hits.push({ file: join(JS_DIR, name), isRaw });
-    }
-    if (hits.length !== 1) {
-        throw new Error(`无法唯一定位分片逻辑所在 chunk（命中 ${hits.length} 个：${hits.map((h) => h.file.split(/[\\/]/).pop()).join(', ')}）`);
-    }
-    return hits[0];
-}
-
-const bundle = findBundle();
-const BUNDLE = bundle.file;
-console.log(`bundle: ${BUNDLE.split(/[\\/]/).pop()}${bundle.isRaw ? '' : '（已打过补丁）'}`);
 
 const PRELINK_OWNER_PATTERN = 'ownerName(){return this.configuredOwnerName||"Sanyue"},';
 const PRELINK_TITLE_METHOD = 'titleHref(){return this.userConfig?.logoLink||""},';
@@ -118,30 +91,11 @@ if (changed > 0) {
 }
 
 // ---------------------------------------------------------------------------
-// 上游更新提示脚本：每次上游发版都会整包换掉 frontend-dist，这里补回 script 标签，
-// 并重新生成 index.html.gz（静态层优先返回 gz）。
-// ---------------------------------------------------------------------------
-const INDEX_HTML_PATH = join(ROOT, 'frontend-dist', 'index.html');
-const INDEX_GZ_PATH = INDEX_HTML_PATH + '.gz';
-const BADGE_TAG = '<script data-cfasync="false" defer="defer" src="/js/upstream-badge.js"></script>';
-{
-    const html = readFileSync(INDEX_HTML_PATH, 'utf8');
-    if (!html.includes('/js/upstream-badge.js')) {
-        if (!html.includes('</head>')) throw new Error('index.html 里找不到 </head>，无法插入更新提示脚本');
-        writeFileSync(INDEX_HTML_PATH, html.replace('</head>', `${BADGE_TAG}</head>`));
-        console.log('index.html: 已插入 upstream-badge 脚本');
-    }
-    const next = readFileSync(INDEX_HTML_PATH, 'utf8');
-    writeFileSync(INDEX_GZ_PATH, gzipSync(Buffer.from(next, 'utf8'), { level: 9 }));
-    console.log(`frontend-dist/index.html.gz 已重新生成 (${next.length} bytes)`);
-}
-
-// ---------------------------------------------------------------------------
 // SPA 回退页：EdgeOne 静态层对不存在的路径（如 /dashboard、/adminLogin）返回 404，
 // 而本项目的 catch-all 边缘函数会先接到这些请求。这里把构建好的 index.html 内联进
 // 函数包，未命中业务路由的 GET 请求直接返回它，刷新后台页面就不会再 404。
 // ---------------------------------------------------------------------------
-const INDEX_HTML = INDEX_HTML_PATH;
+const INDEX_HTML = join(ROOT, 'frontend-dist', 'index.html');
 const SPA_MODULE = join(ROOT, 'deploy', 'edgeone', 'spa-index.js');
 
 try {
