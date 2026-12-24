@@ -65,6 +65,11 @@ const REPLACEMENTS = [
         '(0,l.Lk)("a",Oo,(0,n.v_)(d.ownerName),1)',
         '(0,l.Lk)("a",{class:"main-title",href:d.titleHref||"/",target:"_blank"},(0,n.v_)(d.ownerName),1)',
     ],
+    // v2.7.10 起首页作者名的属性对象由 Oo 改名 jo
+    [
+        '(0,l.Lk)("a",jo,(0,n.v_)(d.ownerName),1)',
+        '(0,l.Lk)("a",{class:"main-title",href:d.titleHref||"/",target:"_blank"},(0,n.v_)(d.ownerName),1)',
+    ],
 ];
 
 let source = readFileSync(BUNDLE, 'utf8');

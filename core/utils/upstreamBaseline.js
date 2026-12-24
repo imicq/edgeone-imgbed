@@ -11,14 +11,14 @@
 export const UPSTREAM_REPO = 'MarSeventh/CloudFlare-ImgBed';
 
 /** 本站当前版本号（与前端打包时写入的版本保持一致） */
-export const SELF_VERSION = '2.7.9';
+export const SELF_VERSION = '2.7.10';
 
 /** 本次适配所对应的上游基线 */
 export const UPSTREAM_BASELINE = {
-    version: '2.7.9',
-    // 上游 v2.7.9 这个 tag 指向的提交
-    sha: 'cfcd5d934f630f3fb3bee4743540d9db6c802697',
-    date: '2026-11-28T19:34:43Z',
+    version: '2.7.10',
+    // 上游 v2.7.10 这个 tag 指向的提交
+    sha: '304ceedaec9d5416f1c827f622d17f77262b14fa',
+    date: '2026-12-22T12:11:32Z',
 };
 
 /**

@@ -31,6 +31,7 @@ import * as apiManageAiTags from '../../core/api/manage/ai/tags.js';
 import * as apiManageAiTest from '../../core/api/manage/ai/test.js';
 import * as apiManageBatchList from '../../core/api/manage/batch/list.js';
 import * as apiManageBatchSettings from '../../core/api/manage/batch/settings.js';
+import * as apiManageBatchMove from '../../core/api/manage/batch/move.js';
 import * as apiManageCusConfigBlockip from '../../core/api/manage/cusConfig/blockip.js';
 import * as apiManageCusConfigBlockipList from '../../core/api/manage/cusConfig/blockipList.js';
 import * as apiManageCusConfigFiles from '../../core/api/manage/cusConfig/files.js';
@@ -91,6 +92,7 @@ const routes = [
     { path: '/api/manage/ai/test', module: apiManageAiTest, middlewares: [mw_root, mw_api, mw_api_manage] },
     { path: '/api/manage/batch/list', module: apiManageBatchList, middlewares: [mw_root, mw_api, mw_api_manage] },
     { path: '/api/manage/batch/settings', module: apiManageBatchSettings, middlewares: [mw_root, mw_api, mw_api_manage] },
+    { path: '/api/manage/batch/move', module: apiManageBatchMove, middlewares: [mw_root, mw_api, mw_api_manage] },
     { path: '/api/manage/cusConfig/blockip', module: apiManageCusConfigBlockip, middlewares: [mw_root, mw_api, mw_api_manage] },
     { path: '/api/manage/cusConfig/blockipList', module: apiManageCusConfigBlockipList, middlewares: [mw_root, mw_api, mw_api_manage] },
     { path: '/api/manage/cusConfig/files', module: apiManageCusConfigFiles, middlewares: [mw_root, mw_api, mw_api_manage] },
